@@ -1,0 +1,88 @@
+Expected Response (200)
+{
+  "message": "Course deleted successfully"
+}
+❌ ERROR TEST CASES
+
+These are VERY IMPORTANT to test robustness 👇
+
+❌ 1. Missing Required Field
+▶️ curl
+curl -X POST http://127.0.0.1:5000/api/courses \
+-H "Content-Type: application/json" \
+-d '{
+  "name": "Python Course"
+}'
+📦 Expected Response (400)
+{
+  "error": "Missing required field: description"
+}
+❌ 2. Invalid Status
+▶️ curl
+curl -X POST http://127.0.0.1:5000/api/courses \
+-H "Content-Type: application/json" \
+-d '{
+  "name": "Django Course",
+  "description": "Learn Django",
+  "target_date": "2026-04-15",
+  "status": "Started"
+}'
+📦 Expected Response (400)
+{
+  "error": "Invalid status. Must be one of ['Not Started', 'In Progress', 'Completed']"
+}
+❌ 3. Invalid Date Format
+▶️ curl
+curl -X POST http://127.0.0.1:5000/api/courses \
+-H "Content-Type: application/json" \
+-d '{
+  "name": "React Course",
+  "description": "Frontend basics",
+  "target_date": "15-04-2026",
+  "status": "Not Started"
+}'
+📦 Expected Response (400)
+{
+  "error": "Invalid date format. Use YYYY-MM-DD"
+}
+❌ 4. Course Not Found (GET)
+▶️ curl
+curl http://127.0.0.1:5000/api/courses/999
+📦 Expected Response (404)
+{
+  "error": "Course not found"
+}
+❌ 5. Course Not Found (PUT)
+▶️ curl
+curl -X PUT http://127.0.0.1:5000/api/courses/999 \
+-H "Content-Type: application/json" \
+-d '{
+  "name": "Test",
+  "description": "Test",
+  "target_date": "2026-04-10",
+  "status": "Completed"
+}'
+📦 Expected Response (404)
+{
+  "error": "Course not found"
+}
+❌ 6. Course Not Found (DELETE)
+▶️ curl
+curl -X DELETE http://127.0.0.1:5000/api/courses/999
+📦 Expected Response (404)
+{
+  "error": "Course not found"
+}
+🧪 Pro Testing Tips
+
+Run Flask app first:
+
+python app.py
+
+Use -i in curl to see headers:
+
+curl -i http://127.0.0.1:5000/api/courses
+
+Pretty print JSON (optional):
+
+| python -m json.tool
